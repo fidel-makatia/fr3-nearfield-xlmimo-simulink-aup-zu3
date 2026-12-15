@@ -1,0 +1,17 @@
+{
+  "solver": "Ansys HFSS 2025 R2 (v252, Full-Wave 3D DrivenModal 4-Port Sub-Array FEM)",
+  "center_freq_ghz": 15.0,
+  "substrate": "Rogers RO4350B (30 mil = 0.762 mm, er=3.66, tan_d=0.0037, 35 um copper)",
+  "element_pitch_mm": 12.0,
+  "element_pitch_lambda": 0.6,
+  "full_array_columns": 64,
+  "full_aperture_m": 0.756,
+  "rayleigh_nearfield_distance_m": 57.19,
+  "s22_15ghz_db": -7.61,
+  "s21_nearest_coupling_15ghz_db": -23.31,
+  "s31_second_coupling_15ghz_db": -34.39,
+  "s41_third_coupling_15ghz_db": -49.39,
+  "broadside_active_s22_db": -8.51,
+  "max_scan_45deg_active_s22_db": -5.96,
+  "elapsed_sec": 267.4
+}

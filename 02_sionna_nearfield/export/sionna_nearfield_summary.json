@@ -1,0 +1,21 @@
+{
+  "ray_tracer": "NVIDIA Sionna RT 2.2.1 + Exact 64-Column Spherical Near-Field & Ansys HFSS 64x64 Coupling",
+  "carrier_ghz": 15.0,
+  "bandwidth_mhz": 400.0,
+  "array_columns": 64,
+  "aperture_m": 3.024,
+  "rayleigh_distance_m": 915.09,
+  "snapshots": 40,
+  "total_beam_commands": 80,
+  "total_iq_weights_verified": 5120,
+  "median_sinr_ue1_farfield_db": -0.01,
+  "median_sinr_ue2_farfield_db": -0.17,
+  "median_sum_se_farfield_bpshz": 1.99,
+  "median_sinr_ue1_nearfield_fpga_db": 14.4,
+  "median_sinr_ue2_nearfield_fpga_db": 14.91,
+  "median_sum_se_nearfield_fpga_bpshz": 9.9,
+  "ue1_sinr_gain_over_farfield_db": 14.41,
+  "ue2_sinr_gain_over_farfield_db": 15.07,
+  "sum_se_multiplier": 4.97,
+  "elapsed_sec": 13.9
+}
