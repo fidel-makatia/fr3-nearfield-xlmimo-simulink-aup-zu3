@@ -1,0 +1,7 @@
+phase_lut_bits,lut_entries,is_aup_zu3_hw,median_sum_se_collinear_bpshz,median_sum_se_all40_bpshz
+2,4,0,8.619,8.895
+3,8,0,8.66,8.66
+4,16,0,8.373,8.498
+6,64,0,8.558,8.561
+8,256,1,8.55,8.55
+10,1024,0,8.556,8.556

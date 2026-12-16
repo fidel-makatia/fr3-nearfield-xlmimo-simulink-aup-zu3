@@ -488,8 +488,8 @@ def main() -> None:
 
     for f in range(1, N_FRAMES + 1, 2):
         if f < ACT3_FOCUS:
-            # Slow gentle drift around broadside collinear alignment during Acts 1-2 (5G Far-Field Collision)
-            s_f = 16.0 + 4.0 * ((f - 1) / float(ACT3_FOCUS - 1))
+            # Slow gentle drift around broadside collinear alignment (s = 8..12) during Acts 1-2 (5G Far-Field Collision)
+            s_f = 8.0 + 4.0 * ((f - 1) / float(ACT3_FOCUS - 1))
         else:
             # Smooth unhurried 16.5-second sweep across all 40 Downtown Austin Congress Ave snapshots!
             s_f = ((f - ACT3_FOCUS) / float(N_FRAMES - ACT3_FOCUS)) * 39.0

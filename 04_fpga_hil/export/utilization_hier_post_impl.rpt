@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date         : Tue Dec 15 01:36:36 2026
+| Date         : Tue Dec 15 20:45:54 2026
 | Host         : Makatia running 64-bit major release  (build 9200)
 | Command      : report_utilization -hierarchical -file C:/Users/fidel/.gemini/antigravity/scratch/fr3-nearfield-xlmimo-simulink-aup-zu3/04_fpga_hil/export/utilization_hier_post_impl.rpt
 | Design       : sys_wrapper
@@ -22,18 +22,18 @@ Table of Contents
 +--------------------------------------------+----------------------------------------------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
 |                  Instance                  |                          Module                          | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
 +--------------------------------------------+----------------------------------------------------------+------------+------------+---------+------+-----+--------+--------+------+------------+
-| sys_wrapper                                |                                                    (top) |        621 |        572 |      48 |    1 | 658 |      0 |      2 |    0 |          4 |
+| sys_wrapper                                |                                                    (top) |        619 |        570 |      48 |    1 | 658 |      0 |      2 |    0 |          4 |
 |   (sys_wrapper)                            |                                                    (top) |          0 |          0 |       0 |    0 |   0 |      0 |      0 |    0 |          0 |
-|   sys_i                                    |                                                      sys |        621 |        572 |      48 |    1 | 658 |      0 |      2 |    0 |          4 |
-|     nf_hil                                 |                                             sys_nf_hil_0 |        182 |        134 |      48 |    0 | 196 |      0 |      2 |    0 |          4 |
-|       inst                                 |                       sys_nf_hil_0_nearfield_axi_hil_top |        182 |        134 |      48 |    0 | 196 |      0 |      2 |    0 |          4 |
+|   sys_i                                    |                                                      sys |        619 |        570 |      48 |    1 | 658 |      0 |      2 |    0 |          4 |
+|     nf_hil                                 |                                             sys_nf_hil_0 |        178 |        130 |      48 |    0 | 196 |      0 |      2 |    0 |          4 |
+|       inst                                 |                       sys_nf_hil_0_nearfield_axi_hil_top |        178 |        130 |      48 |    0 | 196 |      0 |      2 |    0 |          4 |
 |         (inst)                             |                       sys_nf_hil_0_nearfield_axi_hil_top |        160 |        112 |      48 |    0 | 177 |      0 |      0 |    0 |          0 |
-|     smc0                                   |                                               sys_smc0_0 |        425 |        425 |       0 |    0 | 429 |      0 |      0 |    0 |          0 |
-|       inst                                 |                                       sys_smc0_0_bd_e794 |        425 |        425 |       0 |    0 | 429 |      0 |      0 |    0 |          0 |
-|         sc_ul                              |                               sys_smc0_0_bd_e794_sc_ul_0 |        425 |        425 |       0 |    0 | 429 |      0 |      0 |    0 |          0 |
-|           inst                             |                       sys_smc0_0_sc_ultralite_v1_0_1_top |        425 |        425 |       0 |    0 | 429 |      0 |      0 |    0 |          0 |
-|             gen_axi_full_nxm.sasd_inst     |                 sys_smc0_0_sc_ultralite_v1_0_1_sasd_lite |        425 |        425 |       0 |    0 | 427 |      0 |      0 |    0 |          0 |
-|               (gen_axi_full_nxm.sasd_inst) |                 sys_smc0_0_sc_ultralite_v1_0_1_sasd_lite |        140 |        140 |       0 |    0 | 274 |      0 |      0 |    0 |          0 |
+|     smc0                                   |                                               sys_smc0_0 |        427 |        427 |       0 |    0 | 429 |      0 |      0 |    0 |          0 |
+|       inst                                 |                                       sys_smc0_0_bd_e794 |        427 |        427 |       0 |    0 | 429 |      0 |      0 |    0 |          0 |
+|         sc_ul                              |                               sys_smc0_0_bd_e794_sc_ul_0 |        427 |        427 |       0 |    0 | 429 |      0 |      0 |    0 |          0 |
+|           inst                             |                       sys_smc0_0_sc_ultralite_v1_0_1_top |        427 |        427 |       0 |    0 | 429 |      0 |      0 |    0 |          0 |
+|             gen_axi_full_nxm.sasd_inst     |                 sys_smc0_0_sc_ultralite_v1_0_1_sasd_lite |        427 |        427 |       0 |    0 | 427 |      0 |      0 |    0 |          0 |
+|               (gen_axi_full_nxm.sasd_inst) |                 sys_smc0_0_sc_ultralite_v1_0_1_sasd_lite |        142 |        142 |       0 |    0 | 274 |      0 |      0 |    0 |          0 |
 |               gen_read.arctrl_mux          |   sys_smc0_0_sc_ultralite_v1_0_1_mux_hot__parameterized5 |        142 |        142 |       0 |    0 |  13 |      0 |      0 |    0 |          0 |
 |               gen_write.awctrl_mux         | sys_smc0_0_sc_ultralite_v1_0_1_mux_hot__parameterized5_1 |         60 |         60 |       0 |    0 |  13 |      0 |      0 |    0 |          0 |
 +--------------------------------------------+----------------------------------------------------------+------------+------------+---------+------+-----+--------+--------+------+------------+

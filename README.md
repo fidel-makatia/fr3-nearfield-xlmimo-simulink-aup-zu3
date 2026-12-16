@@ -1,74 +1,82 @@
-# 6G Upper-Midband FR3 (`15.0 GHz`) Radiating Near-Field XL-MIMO: Full-Wave Ansys HFSS Coupling, Sionna RT Same-Azimuth 3D Beamfocusing, Full Simulink HDL Coder & Live AUP-ZU3 FPGA Accelerator
+# 6G FR3 (`15.0 GHz`) Near-Field XL-MIMO Digital Beamfocusing Accelerator on Live Zynq UltraScale+ (`AUP-ZU3`) with 8-Port Ansys HFSS & 256-Radiator Sionna RT Evaluation
 
-![6G 15 GHz Radiating Near-Field XL-MIMO 3D Beamfocusing on Live AUP-ZU3](docs/nearfield_aup_zu3_preview.gif)
+![6G 15 GHz Radiating Near-Field XL-MIMO Digital Accelerator & 256-Radiator Ray-Traced Twin](docs/nearfield_aup_zu3_preview.gif)
 
-## Executive Overview
+## Scope & Scientific Attribution
 
-At **6G upper-midband FR3 (`15.0 GHz`, $\lambda_0 = 2.00\text{ cm}$)**, chaining `64` modular **4-patch Ansys HFSS sub-array tiles** (`48.0 mm` tile pitch = `256` total horizontal patch elements across a **`3.024 m`** architectural facade ribbon) pushes the **Rayleigh (Fraunhofer) radiating near-field boundary** out to:
+This repository presents a two-part **6G upper-midband FR3 (`15.0 GHz`, $\lambda_0 = 2.00\text{ cm}$)** engineering study with a strict boundary between **hardware-verified digital FPGA execution** and **simulated electromagnetic/ray-traced wireless channel modeling**:
 
-$$d_{\text{Rayleigh}} = \frac{2 D^2}{\lambda_0} = \mathbf{915.09\text{ m}}$$
+1. **Hardware-Verified Digital Beam-Weight Accelerator (Live Physical Real Digital AUP-ZU3, `XCZU3EG-2SFVC784E`, USB-JTAG + `COM7`):**
+   - Synthesizes a 3-stage pipelined fixed-point polar-domain $(\theta, r)$ **2nd-order Fresnel spherical-wave + mutual-coupling phase pre-compensation accelerator** (`NearField_Focus_DUT`, generated from programmatic Simulink `xlmimo_nearfield_beamfocusing.slx` via **Simulink HDL Coder**) onto physical Zynq UltraScale+ silicon (`CSU_IDCODE = 0x14710093`).
+   - Meets post-route timing at a **validated `177.776 MHz` PL clock** (`WNS = +1.305 ns`, `WHS = +0.022 ns`; timing-slack-estimated upper frequency `231.48 MHz`) using `619` system CLB LUTs (`178` HIL core LUTs), `4` `DSP48E2` slices, and `1` BRAM tile (`1.475 W` Vivado vectorless post-route power estimate).
+   - Verifies **`0 / 69,120` bit mismatches** (`100.00%` exact) across **`5,120` urban-trajectory weights** (read back over JTAG from OCM) plus **`64,000` live on-silicon LFSR stress-test weights** (`CRC-32 = 0xFEEC720F`).
+   - Separately characterizes **internal PL core 64-tile weight generation (`69` PL clocks = `0.3881 µs` → `2,576,656` weight-vectors/s internal compute rate)** vs. **measured end-to-end Cortex-A53 AXI4-Lite parameter write + PL compute + 64-word readout (`21.80 µs` via ARMv8 `CNTPCT_EL0` → `45,864` complete PS↔PL updates/s)**.
+   - *Hardware boundary:* The FPGA generates and stores digital Q1.14 I/Q beamformer coefficients in AXI-accessible RAM; **no physical 15 GHz RF upconverter, 256-antenna OTA array, or wireless receiver is attached**.
 
-with a Fresnel 3 dB focal beamdepth scale $d_{\text{BD}} \approx D^2/(12.5\lambda_0) \approx 36.6\text{ m}$. Across urban street plazas ($r \in [6\text{ m}, 45\text{ m}] \ll d_{\text{Rayleigh}}$), electromagnetic wavefronts exhibit **`4.88` full wavelengths (`30.7 rad`) of spherical Fresnel phase curvature**. Conventional **5G far-field planar DFT beamsteering** forms an infinite-depth angular cone—causing catastrophic inter-user interference (`~0 dB` SINR) whenever two users (`UE1` near pedestrian AR terminal at `8.0–12.5 m` and `UE2` autonomous shuttle at `28.0–39.0 m`) lie along the **exact same azimuth angle ($\theta_1 \approx \theta_2$)**. By synthesizing exact **polar-domain $(\theta, r)$ spherical wavefront curvature** compensated for **full-wave Ansys HFSS mutual coupling**, the `64`-tile (`256`-element) XL-MIMO ribbon Pinch-Focuses RF energy into **finite-depth 3D focal spots in space**, multiplexing collinear users purely in range!
-
-This repository delivers a complete **Electromagnetics-to-Silicon-in-the-Loop** system combining **Ansys HFSS 2025 R2**, **NVIDIA Sionna RT 2.2.1**, **MATLAB R2025a & Simulink (`.slx`) + Simulink HDL Coder**, **AMD Vivado 2026.1**, **live silicon execution on a Real Digital AUP-ZU3 (`XCZU3EG-2SFVC784E`) over USB-JTAG & `COM7` UART**, and a **photorealistic Blender 5.2 Cycles OptiX** `1920×1080` urban twin film.
-
----
-
-## End-to-End Architecture & Measured Scorecard
-
-| Pipeline Stage | Physical / Hardware Domain | Tool / Hardware Platform | Key Measured Result |
-| :--- | :--- | :--- | :--- |
-| **Stage 1** | Full-Wave `15.0 GHz` 4-Port Sub-Array Coupling & Scan | **Ansys HFSS 2025 R2** (`30-mil RO4350B`, `35 µm` Cu) | Interior match **`|S₂₂| = -7.61 dB`**, nearest coupling **`|S₂₁| = -23.31 dB`**, active broadside **`-8.51 dB`** |
-| **Stage 2** | Same-Azimuth Multi-User 3D Spherical Beamfocusing | **NVIDIA Sionna RT 2.2.1** (Downtown Austin Twin) | Same-angle UE1 SINR **`-0.01 → +14.40 dB`** (`+14.41 dB`); Sum SE **`1.99 → 9.90 bps/Hz` (`4.97×`)** |
-| **Stage 3** | Full Simulink Polar-Domain Precoder & Verilog RTL | **MATLAB R2025a + Simulink + HDL Coder** | `xlmimo_nearfield_beamfocusing.slx` → `NearField_Focus_DUT.v`; **`0 / 5,120`** bit errors (`100.00%` exact); 64-QAM EVM **`99.3% → 18.53%`** |
-| **Stage 4** | Post-Route Implementation & Live Silicon HIL (`COM7`) | **AMD Vivado 2026.1 + Real Digital AUP-ZU3 (`XCZU3EG`)** | **`177.776 MHz`** PL clock (**`Fmax = 224.11 MHz`**, `WNS = +1.163 ns`); **`69` clks = `0.388 µs`/beamfocus** (**`2,576,656` focuses/s**); **`0 / 5,120`** silicon bit errors |
-| **Stage 5–6** | IEEE Verification Suite & 3D Ray-Traced Visual Twin | **Matplotlib (300 DPI) + Blender 5.2 Cycles OptiX** | 4 multi-panel IEEE figures + `1920×1080 @ 24 fps` 3D volumetric focal-spot film |
+2. **Simulated `256`-Radiator (`64`-Tile) Electromagnetic & 3D Ray-Traced Near-Field Study (**Ansys HFSS 2025 R2** + **NVIDIA Sionna RT 2.2.1** + **MATLAB R2025a**):**
+   - **Unified Array Hierarchy:** `256` physical `15.0 GHz` microstrip patch radiators spaced at $d_{\text{elem}} = 12.00\text{ mm}$ ($0.600\,\lambda_0$, outer radiator span **`3.060 m`**) grouped via lossless $1:4$ corporate dividers ($\mathbf{F}_{256\times 64} = \mathbf{I}_{64} \otimes \tfrac{1}{2}\mathbf{1}_4$) into **`64` digital control tiles** spaced at $d_{\text{tile}} = 48.00\text{ mm}$ ($2.402\,\lambda_0$, tile-center span **`3.024 m`**, Rayleigh near-field boundary $d_{\text{Rayleigh}} = 2 D_{\text{tile}}^2 / \lambda_0 = \mathbf{915.09\text{ m}}$).
+   - **Electromagnetic Model & Limitations:** Solves a full-wave **8-port (`2`-tile, `96 mm`)** subarray pair on `30-mil` Rogers RO4350B in Ansys HFSS 2025 R2 (committing ASCII Touchstone `.s8p` and corporate-reduced 2-tile `.s2p` directly to Git for clean-clone reproducibility without an HFSS license). Extrapolates lags `0..7` (`0..84 mm`) into a strictly passive banded symmetric Toeplitz radiator matrix $\mathbf{S}_{256\times 256}$ ($\sigma_{\max}(\mathbf{S}_{256}) = 0.2390 < 1$) and applies the multiport terminal feed-current operator $\mathbf{T}_{256\times 64} = (1 - S_{00})^{-1}(\mathbf{I}_{256} - \mathbf{S}_{256})\mathbf{F}_{256\times 64}$. *(Note: $\mathbf{S}_{256}$ is a translational 8-port subarray extrapolation rather than a 256-port monolithic FEM solve.)*
+   - **Element-by-Element 3D Ray Tracing:** Instantiates **all `256` physical radiator coordinates** directly inside **NVIDIA Sionna RT 2.2.1** (`synthetic_array=False`) across Downtown Austin (`austin_canyon.xml`), evaluating three propagation regimes (**Collinear Same-Azimuth**, **Crossing/Unequal Angles**, and **Building-Corner Partial-Aperture Multipath**) against **5G Far-Field DFT**, **Exact Geometric Spherical Conjugate (`FP64`)**, and **Full-CSI Regularized Zero-Forcing (`RZF/MMSE`, `FP64`)**.
 
 ---
 
-## Stage 1 — Ansys HFSS 2025 R2: `15.0 GHz` XL-MIMO Sub-Array Mutual Coupling & Active Scan
+## Measured Digital Hardware vs. Simulated Wireless Channel Scorecard
 
-![Ansys HFSS 15 GHz 4-Port XL-MIMO Sub-Array](05_figures/fig1_hfss_15ghz_xlmimo_subarray.png)
+### A. Live Physical AUP-ZU3 (`XCZU3EG`) Digital Accelerator Measurements (`04_fpga_hil/`)
 
-## Stage 2 — NVIDIA Sionna RT 2.2.1: Finite-Depth 3D Focal Spots & Same-Angle Range Multiplexing
+| Hardware Metric | Measured / Post-Route Value | Verification Evidence |
+| :--- | :--- | :--- |
+| **Target FPGA & Live Silicon ID** | `xczu3eg-sfvc784-2-e` (`CSU_IDCODE = 0x14710093`) | [uart_com7_nearfield_live.log](04_fpga_hil/export/uart_com7_nearfield_live.log), [jtag_chain_targets_live.log](04_fpga_hil/export/jtag_chain_targets_live.log) |
+| **Validated Implementation Clock** | **`177.776 MHz`** (`WNS = +1.305 ns`, `WHS = +0.022 ns`) | [timing_post_impl.rpt](04_fpga_hil/export/timing_post_impl.rpt) *(Est. slack upper bound: `231.5 MHz`)* |
+| **PL Resource Utilization** | `619` LUTs (`178` core) · `658` FFs · `4` `DSP48E2` · `1` BRAM | [utilization_post_impl.rpt](04_fpga_hil/export/utilization_post_impl.rpt) |
+| **Vivado Vectorless Power Estimate** | `1.475 W` total (`1.162 W` dyn / `0.313 W` static) | [power_post_impl.rpt](04_fpga_hil/export/power_post_impl.rpt) *(software estimate, not rail-probed)* |
+| **Internal PL Core 64-Tile Latency** | **`69` PL clocks = `0.3881 µs`** (`2,576,656` vectors/s core rate) | Cycle counter `NF_CYCLES` (`0x8000_000C`) |
+| **PS→PL AXI Dispatch + PL Compute** | **`1.16 µs`/beam** (`858,516` PL-resident updates/s) | Live ARMv8 `CNTPCT_EL0` (`33,333,000 Hz`) |
+| **End-to-End PS↔PL AXI + 64-Word Read** | **`21.80 µs`/beam** (`45,864` full CPU readouts/s, `29071` A53 cycles) | Live ARMv8 `CNTPCT_EL0` & `PMCCNTR_EL0` |
+| **Bit-Exact Silicon Verification** | **`0 / 69,120` mismatches** (`5,120` JTAG readback + `64,000` LFSR stress, `CRC32 = 0xFEEC720F`) | [fpga_silicon_wre_80x64.csv](04_fpga_hil/export/fpga_silicon_wre_80x64.csv), [verify_project4_integrity.py](tests/verify_project4_integrity.py) |
 
-![Sionna RT 3D Focal Spot Same-Angle User Separation](05_figures/fig2_sionna_3d_focal_spot_isolation.png)
+### B. Simulated Electromagnetic & 256-Radiator Sionna RT Wireless Channel Results (`01_hfss` – `03_simulink`)
 
-## Stage 3 — Full MATLAB R2025a & Simulink (`.slx`) Model + Simulink HDL Coder RTL
-
-![Simulink HDL Coder Polar-Domain Spherical Precoder](05_figures/fig3_simulink_hdl_polar_precoder.png)
-
-## Stage 4 — AMD Vivado 2026.1 & Live Physical Real Digital AUP-ZU3 Execution (`COM7`)
-
-![Live AUP-ZU3 Silicon Near-Field Beamfocusing Verification](05_figures/fig4_aup_zu3_silicon_nearfield_hil.png)
+| Simulation Domain | Model / Configuration | Simulated Quantitative Result |
+| :--- | :--- | :--- |
+| **8-Port (`2`-Tile) HFSS Subarray** | `30-mil` RO4350B, `12 mm` patch / `48 mm` tile pitch (`15.0 GHz`) | Interior **`|S₄₄| = -19.95 dB`**, `12 mm` seam **`|S₅₄| = -20.54 dB`**, `48 mm` corporate tile-to-tile **`|S_BA^tile| = -35.76 dB`**, passivity $\sigma_{\max}(\mathbf{S}_8) = 0.2448$ |
+| **Regime A: Collinear Range Multiplexing** | `20` snapshots, $|\theta_1 - \theta_2| < 0.25^\circ$, $r_1 \in [7.5, 13\text{ m}]$, $r_2 \in [27, 39\text{ m}]$ | Simulated UE1 SINR **`-0.07 → +11.54 dB`** (`+11.61 dB`); Sum SE **`1.97 → 8.55 bit/s/Hz` (`4.34×`)** vs. Exact Spherical **`9.82`** & Full-CSI RZF **`42.14 bit/s/Hz`** |
+| **All-40 Multi-Regime Benchmark** | Collinear (`20`) + Crossing Angles (`12`) + Building-Corner (`8`) | Simulated Median Sum SE: Far-Field **`2.00`** · FPGA Fresnel **`8.55`** · Exact Spherical **`9.98`** · Full-CSI RZF **`42.26 bit/s/Hz`** |
+| **Fresnel vs. Exact Spherical (`r >= 8 m`)** | `3.024 m` tile span (`256` coupled radiators, `6..45 m` sweep) | Max edge phase error **`22.58°`**; FPGA Q1.14 Fresnel vs. FP64 Exact Spherical focal gain loss **`<= 0.054 dB`** |
+| **Multi-User MIMO 64-QAM Baseband** | Dual Gray-coded bitstreams through $\mathbf{H}_{\text{eff}}[s]$ (`36,000` bits) | Simulated UE1 EVM **`99.8% → 18.64%`**; True Gray-coded BER **`0.4047 → 0.17397`** |
 
 ---
 
-## Repository Structure
+## Stage 1 — Ansys HFSS 2025 R2: 8-Port (`2`-Tile) Subarray & Corporate Super-Port Reduction
 
-```text
-fr3-nearfield-xlmimo-simulink-aup-zu3/
-├── 01_hfss_nearfield/             # Ansys HFSS 2025 R2 15.0 GHz 4-port RO4350B sub-array FEM
-│   ├── run_hfss_nearfield.py
-│   └── export/                    # Touchstone .s4p, S-parameter & active scan CSVs, JSON
-├── 02_sionna_nearfield/           # NVIDIA Sionna RT 2.2.1 + 64x64 HFSS-coupled spherical twin
-│   ├── run_sionna_nearfield.py
-│   ├── scene/                     # Standalone Downtown Austin 3D Mitsuba/GeoJSON twin
-│   └── export/                    # 40-snapshot SINR/SE results, 80-beam stimulus & ROM CSVs
-├── 03_simulink_rtl/               # MATLAB R2025a + Full Simulink (.slx) + Simulink HDL Coder
-│   ├── build_simulink_nearfield.m
-│   ├── xlmimo_nearfield_beamfocusing.slx
-│   ├── hdlsrc/xlmimo_nearfield_beamfocusing/NearField_Focus_DUT.v
-│   └── export/                    # Simulink block diagrams, 64-QAM constellations, JSON
-├── 04_fpga_hil/                   # AMD Vivado 2026.1 & Live Physical AUP-ZU3 (XCZU3EG, COM7) HIL
-│   ├── rtl/nearfield_axi_hil_top.v
-│   ├── tb/tb_nearfield_controller.sv
-│   ├── constraints/aup_zu3_nearfield.xdc
-│   ├── build_zu3_nearfield.tcl
-│   ├── run_hil_aup_zu3.py
-│   └── export/                    # Post-route timing/power/util reports, live COM7 UART log, CSVs
-├── 05_figures/                    # 4 IEEE 300-DPI publication figures
-├── 06_video/                      # Low-RAM RTX 4070 Cycles OptiX 1080p 3D focal-spot film scripts
-├── docs/nearfield_aup_zu3_preview.gif
-└── tests/verify_project4_integrity.py
+![Ansys HFSS 15 GHz 8-Port 2-Tile XL-MIMO Subarray](05_figures/fig1_hfss_15ghz_xlmimo_subarray.png)
+
+## Stage 2 — NVIDIA Sionna RT 2.2.1: 256-Radiator Coupled 3D Near-Field Focal Isolation
+
+![Sionna RT 256-Radiator 3D Focal Spot Isolation](05_figures/fig2_sionna_3d_focal_spot_isolation.png)
+
+## Stage 3 — Simulink HDL Coder RTL, 3-Regime RZF/Spherical Benchmark & MIMO Gray-BER
+
+![Simulink HDL Coder & Multi-Regime Benchmark](05_figures/fig3_simulink_hdl_polar_precoder.png)
+
+## Stage 4 — Live Physical Real Digital AUP-ZU3 (`XCZU3EG`, `COM7`) Digital Accelerator HIL
+
+![Live AUP-ZU3 Silicon Digital Accelerator Verification](05_figures/fig4_aup_zu3_silicon_nearfield_hil.png)
+
+## Stage 5 — Scientific Validation: Fresnel vs. Exact Spherical (`6–45 m`) & Bit-Width Tradeoff
+
+![Fresnel vs Exact Spherical Accuracy & Hardware Bit-Width Tradeoff](05_figures/fig5_scientific_validation_fresnel_bitwidth.png)
+
+---
+
+## Clean-Clone Reproducibility (No HFSS License Required for Stages 2–5 & Audit Tests)
+
+All full-wave Ansys HFSS 8-port and corporate 2-tile Touchstone datasets ([xlmimo_8port_2tile_15GHz.s8p](01_hfss_nearfield/export/xlmimo_8port_2tile_15GHz.s8p), [xlmimo_2tile_superport_15GHz.s2p](01_hfss_nearfield/export/xlmimo_2tile_superport_15GHz.s2p)), ray-traced `40×2×64` MIMO channel matrices ([channel_H_eff_40x2x64_ri.csv](02_sionna_nearfield/export/channel_H_eff_40x2x64_ri.csv)), and live AUP-ZU3 silicon JTAG readback vectors ([fpga_silicon_wre_80x64.csv](04_fpga_hil/export/fpga_silicon_wre_80x64.csv)) are committed directly as compact ASCII files:
+
+```bash
+# Run independent physics, passivity, Fresnel accuracy, RTL arithmetic & silicon readback audit:
+python tests/verify_project4_integrity.py
+
+# Re-run 256-radiator Sionna RT 2.2.1 ray-tracing directly from committed .s8p Touchstone (no HFSS needed):
+python 02_sionna_nearfield/run_sionna_nearfield.py
 ```

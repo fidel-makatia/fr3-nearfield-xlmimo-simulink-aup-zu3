@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date             : Tue Dec 15 01:36:48 2026
+| Date             : Tue Dec 15 20:46:07 2026
 | Host             : Makatia running 64-bit major release  (build 9200)
 | Command          : report_power -file C:/Users/fidel/.gemini/antigravity/scratch/fr3-nearfield-xlmimo-simulink-aup-zu3/04_fpga_hil/export/power_post_impl.rpt
 | Design           : sys_wrapper
@@ -53,15 +53,15 @@ Table of Contents
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
 | Clocks                   |     0.005 |        3 |       --- |             --- |
-| CLB Logic                |     0.004 |     1474 |       --- |             --- |
-|   LUT as Logic           |     0.003 |      572 |     70560 |            0.81 |
+| CLB Logic                |     0.004 |     1470 |       --- |             --- |
+|   LUT as Logic           |     0.003 |      570 |     70560 |            0.81 |
 |   Register               |    <0.001 |      658 |    141120 |            0.47 |
 |   CARRY8                 |    <0.001 |       14 |      8820 |            0.16 |
 |   LUT as Distributed RAM |    <0.001 |       48 |     28800 |            0.17 |
 |   LUT as Shift Register  |    <0.001 |        1 |     28800 |           <0.01 |
 |   Others                 |     0.000 |       43 |       --- |             --- |
 |   F7/F8 Muxes            |     0.000 |        1 |     70560 |           <0.01 |
-| Signals                  |     0.004 |     1418 |       --- |             --- |
+| Signals                  |     0.004 |     1414 |       --- |             --- |
 | Block RAM                |    <0.001 |        1 |       216 |            0.46 |
 | DSPs                     |     0.004 |        4 |       360 |            1.11 |
 | I/O                      |     0.001 |        4 |       252 |            1.59 |
@@ -79,7 +79,7 @@ Table of Contents
 +-----------------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source          | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint          |       0.850 |     0.069 |       0.019 |      0.049 |       NA    | Unspecified | NA         |
+| Vccint          |       0.850 |     0.069 |       0.020 |      0.049 |       NA    | Unspecified | NA         |
 | Vccint_io       |       0.850 |     0.027 |       0.000 |      0.027 |       NA    | Unspecified | NA         |
 | Vccbram         |       0.850 |     0.001 |       0.000 |      0.001 |       NA    | Unspecified | NA         |
 | Vccaux          |       1.800 |     0.048 |       0.000 |      0.048 |       NA    | Unspecified | NA         |
@@ -169,8 +169,8 @@ Table of Contents
 |       inst  |     0.007 |
 |     psu     |     1.145 |
 |       inst  |     1.145 |
-|     smc0    |     0.008 |
-|       inst  |     0.008 |
+|     smc0    |     0.009 |
+|       inst  |     0.009 |
 +-------------+-----------+
 
 

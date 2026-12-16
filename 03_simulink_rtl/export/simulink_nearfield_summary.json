@@ -1,4 +1,5 @@
 {
+  "evaluation_domain": "SIMULINK_FIXED_POINT_RTL_AND_MULTIUSER_MIMO_BASEBAND_SIMULATION",
   "tool": "MATLAB R2025a + Simulink + Fixed-Point Designer + Simulink HDL Coder",
   "simulink_model": "xlmimo_nearfield_beamfocusing.slx",
   "hdl_dut": "NearField_Focus_DUT.v",
@@ -7,11 +8,12 @@
   "bit_match_pct": 100,
   "pipeline_latency_cycles": 3,
   "cycles_per_64col_beamfocus": 67,
-  "farfield_ue1_median_sinr_db": -0.01,
-  "nearfield_ue1_median_sinr_db": 14.4,
-  "farfield_64qam_evm_pct": 99.26,
-  "nearfield_64qam_evm_pct": 18.53,
-  "farfield_64qam_ber": 0.1528,
-  "nearfield_64qam_ber": 0.06222222222222222,
-  "sim_elapsed_sec": 22.31
+  "collinear_ue1_median_sinr_farfield_db": -0.08,
+  "collinear_ue1_median_sinr_nearfield_db": 11.54,
+  "mimo_channel_64qam_bits_tested": 36000,
+  "farfield_64qam_evm_pct": 99.76,
+  "nearfield_64qam_evm_pct": 18.64,
+  "farfield_64qam_gray_ber": 0.40472,
+  "nearfield_64qam_gray_ber": 0.173972,
+  "sim_elapsed_sec": 3.95
 }

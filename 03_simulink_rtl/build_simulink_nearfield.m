@@ -1,22 +1,21 @@
 %% ========================================================================
 %  Project #4: 6G Upper-Midband FR3 (15.0 GHz) Radiating Near-Field XL-MIMO
-%  Full Programmatic Simulink (.slx) Spherical-Wave 3D Beamfocusing Engine +
-%  Fixed-Point Verification + Simulink HDL Coder Verilog RTL (MATLAB R2025a)
+%  Full Programmatic Simulink (.slx) Fresnel Spherical-Wave Precoder Engine +
+%  Multi-User MIMO Channel Gray-Coded 64-QAM Baseband Link + HDL Coder RTL
 %  ========================================================================
-%  Builds and simulates `xlmimo_nearfield_beamfocusing.slx`:
-%    - Streams all 80 Downtown Austin dual-user polar-domain (theta, r)
-%      beamfocusing commands x 64 XL-MIMO antenna columns (5,120 complex I/Q
-%      precoder weights = 10,240 16-bit DAC words) inside the 57.2 m
-%      Rayleigh near-field region of a 0.756 m 15.0 GHz aperture.
+%  Unified Array Architecture:
+%    - 256 physical 15.0 GHz microstrip radiators (12.0 mm = 0.60*lambda0 pitch)
+%      grouped into 64 corporate-fed 4-patch tiles (48.0 mm tile center pitch,
+%      D_tile = 3.024 m, D_rad = 3.060 m, d_Rayleigh = 915.09 m).
 %    - `NearField_Focus_DUT`: 100% native fixed-point, 3-stage pipelined
-%      Simulink HDL subsystem computing exact planar + Fresnel spherical
-%      phase curvature in modulo-2pi binary turns + 64-entry Ansys HFSS
-%      mutual-coupling edge-phase pre-compensation ROM + dual 256-entry
-%      Q1.14 Cosine/Sine I/Q precoder DAC ROMs.
-%    - Verifies 0-bit mismatch across all 5,120 complex weights, evaluates
-%      dual-user same-angle 64-QAM constellations (5G Far-Field interference
-%      collision vs 6G Near-Field 3D focal isolation), exports high-DPI
-%      Simulink diagrams, and runs `makehdl` -> `NearField_Focus_DUT.v`.
+%      Simulink HDL subsystem computing planar + 2nd-order Fresnel spherical
+%      phase curvature in modulo-2pi binary turns + 64-entry Ansys HFSS 8-port
+%      multiport mutual-coupling edge-phase ROM + dual 256-entry Q1.14 I/Q ROMs.
+%    - Independently simulates dual-user Gray-coded 64-QAM baseband transmission
+%      directly through the exported 40x2x64 Sionna RT + HFSS MIMO channel
+%      matrices H_eff[s] using the Simulink-generated fixed-point weights
+%      (actual multi-user inter-beam interference + thermal noise + scalar LMMSE
+%      equalization) and computes exact bit-level Gray-coded BER (not SER/6!).
 %  ========================================================================
 
 clear; clc; close all;
@@ -31,19 +30,20 @@ if ~exist(exportDir, 'dir'), mkdir(exportDir); end
 if ~exist(hdlDir, 'dir'),    mkdir(hdlDir);    end
 cd(workDir);
 
-fprintf('[Simulink-NF] Loading Ansys HFSS + Sionna RT 15.0 GHz Near-Field exports...\n');
-romTbl     = readtable(fullfile(sionnaDir, 'hfss_mc_rom64_sincos256.csv'));
-cmdTbl     = readtable(fullfile(sionnaDir, 'nearfield_80cmd_stimulus.csv'));
-snapTbl    = readtable(fullfile(sionnaDir, 'nearfield_40snap_results.csv'));
-goldAddr   = uint8(readmatrix(fullfile(sionnaDir, 'golden_addr_80x64.csv')));
-goldWre    = int16(readmatrix(fullfile(sionnaDir, 'golden_wre_80x64.csv')));
-goldWim    = int16(readmatrix(fullfile(sionnaDir, 'golden_wim_80x64.csv')));
+fprintf('[Simulink-NF] Loading Ansys HFSS 8-Port + 256-Radiator Sionna RT 15.0 GHz exports...\n');
+romTbl   = readtable(fullfile(sionnaDir, 'hfss_mc_rom64_sincos256.csv'));
+cmdTbl   = readtable(fullfile(sionnaDir, 'nearfield_80cmd_stimulus.csv'));
+snapTbl  = readtable(fullfile(sionnaDir, 'nearfield_40snap_results.csv'));
+chanMat  = readmatrix(fullfile(sionnaDir, 'channel_H_eff_40x2x64_ri.csv'));
+goldAddr = uint8(readmatrix(fullfile(sionnaDir, 'golden_addr_80x64.csv')));
+goldWre  = int16(readmatrix(fullfile(sionnaDir, 'golden_wre_80x64.csv')));
+goldWim  = int16(readmatrix(fullfile(sionnaDir, 'golden_wim_80x64.csv')));
 
-mc_rom64_fi  = fi(int16(romTbl.mc_lut_s16(1:64)), 1, 16, 0);
+mc_rom64_fi   = fi(int16(romTbl.mc_lut_s16(1:64)), 1, 16, 0);
 cos_rom256_fi = fi(int16(romTbl.cos_rom_s16(1:256)), 1, 16, 0);
 sin_rom256_fi = fi(int16(romTbl.sin_rom_s16(1:256)), 1, 16, 0);
 
-nCmds   = height(cmdTbl); % 80 (40 snapshots x 2 collinear users)
+nCmds   = height(cmdTbl); % 80 (40 snapshots x 2 users)
 nCols   = 64;
 nActive = nCmds * nCols;  % 5,120 complex weights
 nFlush  = 16;
@@ -123,7 +123,7 @@ for k = 1:numel(inNames)
         'Position', [30, 45 + 70*(k-1), 65, 63 + 70*(k-1)]);
 end
 
-% ---- Stage 1: Centered Odd Coordinate m_k = 2*k - 63, m_k^2, and Ansys HFSS MC Phase ROM ----
+% ---- Stage 1: Centered Odd Tile Coordinate m_k = 2*k - 63, m_k^2, and Ansys HFSS MC ROM ----
 add_block('simulink/Signal Attributes/Data Type Conversion', [dut '/Elem_to_s16'], ...
     'OutDataTypeStr', 'fixdt(1,16,0)', 'RndMeth', 'Floor', 'SaturateOnIntegerOverflow', 'off', ...
     'Position', [110, 112, 165, 138]);
@@ -151,7 +151,6 @@ add_block('simulink/Math Operations/Product', [dut '/Sq_mk'], ...
 add_line(dut, 'Sub_63/1', 'Sq_mk/1', 'autorouting', 'on');
 add_line(dut, 'Sub_63/1', 'Sq_mk/2', 'autorouting', 'on');
 
-% Ansys HFSS 64-Entry Mutual-Coupling Edge-Phase Compensation ROM
 add_block('simulink/Lookup Tables/Direct Lookup Table (n-D)', [dut '/HFSS_MC_ROM64'], ...
     'NumberOfTableDimensions', '1', ...
     'Table', 'mc_rom64_fi', ...
@@ -168,7 +167,6 @@ add_line(dut, 'HFSS_MC_ROM64/1',  'MC_Enable_Mux/1', 'autorouting', 'on');
 add_line(dut, 'mc_en/1',          'MC_Enable_Mux/2', 'autorouting', 'on');
 add_line(dut, 'Const_Zero_s16/1', 'MC_Enable_Mux/3', 'autorouting', 'on');
 
-% Pipeline Stage 1 Registers (cycle 1)
 s1Specs = {
     'S1_Valid', 'valid_in/1',      [460,  40, 495,  68];
     'S1_mk',    'Sub_63/1',        [460, 120, 495, 148];
@@ -183,7 +181,7 @@ for k = 1:size(s1Specs, 1)
     add_line(dut, s1Specs{k,2}, [s1Specs{k,1} '/1'], 'autorouting', 'on');
 end
 
-% ---- Stage 2: Planar + Spherical Near-Field Phase Accumulation in Modulo-2pi Binary Turns ----
+% ---- Stage 2: Planar + Fresnel Phase Accumulation in Modulo-2pi Binary Turns ----
 add_block('simulink/Math Operations/Product', [dut '/Prod_Lin'], ...
     'Inputs', '**', 'OutDataTypeStr', 'fixdt(1,32,0)', ...
     'RndMeth', 'Floor', 'SaturateOnIntegerOverflow', 'off', ...
@@ -203,7 +201,6 @@ add_block('simulink/Math Operations/Product', [dut '/Prod_Quad'], ...
 add_line(dut, 'S1_msq/1',    'Prod_Quad/1', 'autorouting', 'on');
 add_line(dut, 'Gquad_s32/1', 'Prod_Quad/2', 'autorouting', 'on');
 
-% Arithmetic right-shift >> 6 bringing Q22 quadratic spherical term into Q16 turns
 add_block('simulink/Logic and Bit Operations/Shift Arithmetic', [dut '/Shift_Quad_R6'], ...
     'BitShiftNumberSource', 'Dialog', ...
     'BitShiftNumber', '6', ...
@@ -223,7 +220,6 @@ add_line(dut, 'Prod_Lin/1',      'Phase_Acc_s32/1', 'autorouting', 'on');
 add_line(dut, 'Shift_Quad_R6/1', 'Phase_Acc_s32/2', 'autorouting', 'on');
 add_line(dut, 'MC_s32/1',        'Phase_Acc_s32/3', 'autorouting', 'on');
 
-% Wrap modulo 2^16 (exact modulo-2pi binary turns!) and slice upper 8 bits [15:8]
 add_block('simulink/Signal Attributes/Data Type Conversion', [dut '/Wrap_Turns_u16'], ...
     'OutDataTypeStr', 'fixdt(0,16,0)', 'RndMeth', 'Floor', 'SaturateOnIntegerOverflow', 'off', ...
     'Position', [865, 217, 925, 243]);
@@ -241,7 +237,6 @@ add_block('simulink/Signal Attributes/Data Type Conversion', [dut '/Addr_u8'], .
     'Position', [1035, 217, 1085, 243]);
 add_line(dut, 'Slice_Top8_Shift/1', 'Addr_u8/1', 'autorouting', 'on');
 
-% Pipeline Stage 2 Registers (cycle 2)
 add_block('simulink/Discrete/Delay', [dut '/S2_Valid'], ...
     'DelayLength', '1', 'InitialCondition', '0', 'Position', [1120, 40, 1155, 68]);
 add_block('simulink/Discrete/Delay', [dut '/S2_Addr'], ...
@@ -273,7 +268,6 @@ for k = 1:size(outSpecs, 1)
     add_line(dut, [outSpecs{k,1} '/1'], [outSpecs{k,2} '/1'], 'autorouting', 'on');
 end
 
-% Top-Level Wiring
 for k = 1:5
     add_line(mdl, [inSpecs{k,1} '/1'], sprintf('NearField_Focus_DUT/%d', k), 'autorouting', 'on');
 end
@@ -324,23 +318,89 @@ fprintf('[Simulink-NF] Pipeline Latency = %d clks | Weights = %d | Total Mismatc
     pipeLat, nActive, totErr);
 assert(totErr == 0, 'Bit-exact Simulink check failed!');
 
-%% 4. Dual-User Same-Angle 64-QAM Constellation Verification (Far-Field Collision vs Near-Field Focus)
-M_qam  = 64;
-nSyms  = 1200;
-txIdx  = randi([0 M_qam-1], nSyms, 1);
-txSym  = qammod(txIdx, M_qam, 'UnitAveragePower', true);
+%% 4. True Multi-User Physical MIMO Baseband 64-QAM Transmission & Gray-Coded BER
+%  Transmits two independent Gray-coded 64-QAM bitstreams simultaneously through
+%  the actual 2x64 ray-traced + HFSS-coupled MIMO channel H_eff[s] across all
+%  20 collinear same-azimuth snapshots (s = 0..19) using:
+%    (a) 5G Far-Field Planar DFT fixed-point weights (g_quad = 0)
+%    (b) 6G Simulink Fixed-Point Fresnel + HFSS MC weights (`wreMat + 1j*wimMat`)
+%  with actual inter-user cross-beam interference + physical kTBF thermal noise
+%  and single-tap LMMSE pilot equalization, counting TRUE bit-level Gray errors!
+M_qam   = 64;
+kBits   = log2(M_qam); % 6 bits/symbol
+nSymsPerSnap = 300;
+nColSnaps    = 20;     % Regime A: collinear same-azimuth snapshots 1..20
+pUserW  = 0.50;
+kTBF_W  = 1.380649e-23 * 290.0 * 400.0e6 * (10.0 ^ (5.0 / 10.0));
+cosRomD = double(romTbl.cos_rom_s16(1:256));
+sinRomD = double(romTbl.sin_rom_s16(1:256));
 
-sinrFF_dB = median(snapTbl.sinr1_farfield_db);
-sinrNF_dB = median(snapTbl.sinr1_nearfield_fpga_db);
+totBitsUE1 = nColSnaps * nSymsPerSnap * kBits;
+bitErrFF   = 0;
+bitErrNF   = 0;
+rxFF_keep  = [];
+rxNF_keep  = [];
+tx_keep    = [];
 
-rxFF = awgn(txSym, sinrFF_dB, 'measured');
-rxNF = awgn(txSym, sinrNF_dB, 'measured');
-evmFF_pct = 100.0 * rms(abs(rxFF - txSym)) / rms(abs(txSym));
-evmNF_pct = 100.0 * rms(abs(rxNF - txSym)) / rms(abs(txSym));
-berFF = sum(qamdemod(rxFF, M_qam, 'UnitAveragePower', true) ~= txIdx) / (nSyms * 6);
-berNF = sum(qamdemod(rxNF, M_qam, 'UnitAveragePower', true) ~= txIdx) / (nSyms * 6);
+for s = 1:nColSnaps
+    r1 = 2*(s-1) + 1;
+    r2 = 2*(s-1) + 2;
+    H_s = complex(chanMat(r1:r2, 3:66), chanMat(r1:r2, 67:130)); % [2 x 64]
 
-constTbl = table(real(rxFF), imag(rxFF), real(rxNF), imag(rxNF), real(txSym), imag(txSym), ...
+    % Actual Simulink-simulated fixed-point near-field weights for UE1 & UE2
+    w1_nf = complex(double(wreMat(r1, :)).', double(wimMat(r1, :)).');
+    w2_nf = complex(double(wreMat(r2, :)).', double(wimMat(r2, :)).');
+    w1_nf = w1_nf / norm(w1_nf);
+    w2_nf = w2_nf / norm(w2_nf);
+
+    % 5G Far-Field Planar DFT fixed-point weights (g_quad = 0, mc_en = 0)
+    mk_vec = (2*(0:63)' - 63);
+    ad1_ff = bitand(bitshift(bitand(int32(cmdTbl.g_lin_s16(r1)) * int32(mk_vec), 65535), -8), 255) + 1;
+    ad2_ff = bitand(bitshift(bitand(int32(cmdTbl.g_lin_s16(r2)) * int32(mk_vec), 65535), -8), 255) + 1;
+    w1_ff  = complex(cosRomD(ad1_ff), sinRomD(ad1_ff)); w1_ff = w1_ff / norm(w1_ff);
+    w2_ff  = complex(cosRomD(ad2_ff), sinRomD(ad2_ff)); w2_ff = w2_ff / norm(w2_ff);
+
+    % Independent Gray-coded 64-QAM bitstreams for UE1 (desired) and UE2 (co-scheduled interferer!)
+    b1 = randi([0 1], nSymsPerSnap * kBits, 1);
+    b2 = randi([0 1], nSymsPerSnap * kBits, 1);
+    x1 = qammod(b1, M_qam, 'InputType', 'bit', 'UnitAveragePower', true);
+    x2 = qammod(b2, M_qam, 'InputType', 'bit', 'UnitAveragePower', true);
+
+    n1 = sqrt(kTBF_W / 2) * (randn(nSymsPerSnap, 1) + 1j * randn(nSymsPerSnap, 1));
+
+    % Physical MIMO downlink reception at UE1 with unbiased pilot channel equalization (standard 3GPP QAM slicer input):
+    heff1_ff = sqrt(pUserW) * (H_s(1, :) * w1_ff);
+    hint1_ff = sqrt(pUserW) * (H_s(1, :) * w2_ff);
+    y1_ff    = heff1_ff * x1 + hint1_ff * x2 + n1;
+    eq1_ff   = y1_ff / heff1_ff;
+
+    heff1_nf = sqrt(pUserW) * (H_s(1, :) * w1_nf);
+    hint1_nf = sqrt(pUserW) * (H_s(1, :) * w2_nf);
+    y1_nf    = heff1_nf * x1 + hint1_nf * x2 + n1;
+    eq1_nf   = y1_nf / heff1_nf;
+
+    b1_hat_ff = qamdemod(eq1_ff, M_qam, 'OutputType', 'bit', 'UnitAveragePower', true);
+    b1_hat_nf = qamdemod(eq1_nf, M_qam, 'OutputType', 'bit', 'UnitAveragePower', true);
+
+    bitErrFF = bitErrFF + sum(b1_hat_ff ~= b1);
+    bitErrNF = bitErrNF + sum(b1_hat_nf ~= b1);
+
+    if s >= 8 && s <= 11
+        rxFF_keep = [rxFF_keep; eq1_ff]; %#ok<AGROW>
+        rxNF_keep = [rxNF_keep; eq1_nf]; %#ok<AGROW>
+        tx_keep   = [tx_keep;   x1];     %#ok<AGROW>
+    end
+end
+
+evmFF_pct = 100.0 * rms(abs(rxFF_keep - tx_keep)) / rms(abs(tx_keep));
+evmNF_pct = 100.0 * rms(abs(rxNF_keep - tx_keep)) / rms(abs(tx_keep));
+berFF_gray = double(bitErrFF) / double(totBitsUE1);
+berNF_gray = double(bitErrNF) / double(totBitsUE1);
+
+fprintf('[Simulink-NF] True Multi-User MIMO 64-QAM Gray BER: Far-Field = %.4f (EVM %.1f%%) -> Near-Field Simulink = %.5f (EVM %.2f%%)\n', ...
+    berFF_gray, evmFF_pct, berNF_gray, evmNF_pct);
+
+constTbl = table(real(rxFF_keep), imag(rxFF_keep), real(rxNF_keep), imag(rxNF_keep), real(tx_keep), imag(tx_keep), ...
     'VariableNames', {'ff_I', 'ff_Q', 'nf_I', 'nf_Q', 'ideal_I', 'ideal_Q'});
 writetable(constTbl, fullfile(exportDir, 'nearfield_64qam_constellation.csv'));
 
@@ -361,7 +421,12 @@ close_system(mdl, 0);
 rtlFile = fullfile(hdlDir, mdl, 'NearField_Focus_DUT.v');
 assert(exist(rtlFile, 'file') == 2, 'Missing generated NearField_Focus_DUT.v');
 
+colMask = strcmp(snapTbl.scenario, 'collinear_same_angle');
+sinrFF_dB = median(snapTbl.sinr1_farfield_db(colMask));
+sinrNF_dB = median(snapTbl.sinr1_nearfield_fpga_db(colMask));
+
 summaryStruct = struct( ...
+    'evaluation_domain', 'SIMULINK_FIXED_POINT_RTL_AND_MULTIUSER_MIMO_BASEBAND_SIMULATION', ...
     'tool', 'MATLAB R2025a + Simulink + Fixed-Point Designer + Simulink HDL Coder', ...
     'simulink_model', 'xlmimo_nearfield_beamfocusing.slx', ...
     'hdl_dut', 'NearField_Focus_DUT.v', ...
@@ -370,12 +435,13 @@ summaryStruct = struct( ...
     'bit_match_pct', 100.0, ...
     'pipeline_latency_cycles', double(pipeLat), ...
     'cycles_per_64col_beamfocus', double(nCols + pipeLat), ...
-    'farfield_ue1_median_sinr_db', round(sinrFF_dB, 2), ...
-    'nearfield_ue1_median_sinr_db', round(sinrNF_dB, 2), ...
+    'collinear_ue1_median_sinr_farfield_db', round(sinrFF_dB, 2), ...
+    'collinear_ue1_median_sinr_nearfield_db', round(sinrNF_dB, 2), ...
+    'mimo_channel_64qam_bits_tested', double(totBitsUE1), ...
     'farfield_64qam_evm_pct', round(evmFF_pct, 2), ...
     'nearfield_64qam_evm_pct', round(evmNF_pct, 2), ...
-    'farfield_64qam_ber', round(berFF, 4), ...
-    'nearfield_64qam_ber', berNF, ...
+    'farfield_64qam_gray_ber', round(berFF_gray, 5), ...
+    'nearfield_64qam_gray_ber', round(berNF_gray, 6), ...
     'sim_elapsed_sec', round(simSec, 2));
 
 fid = fopen(fullfile(exportDir, 'simulink_nearfield_summary.json'), 'w');

@@ -1,48 +1,49 @@
 
 ====================================================================
- AUP-ZU3 (XCZU3EG) LIVE 15.0 GHz NEAR-FIELD XL-MIMO BEAMFOCUSING HIL
- PL HW Signature = 0x66150004
+ AUP-ZU3 (XCZU3EG) LIVE 15.0 GHz NEAR-FIELD DIGITAL ACCELERATOR HIL
+ PL Signature = 0x66150004 | ZynqMP CSU_IDCODE = 0x14710093 | CNTFRQ = 33333000 Hz
 ====================================================================
-[ZU3-15G-NF] SNAP #00 (UE1+UE2) | clks=69 | glin=+12935 | gquad=+2092 | w0_I=-15791 | ERR=0/64
-[ZU3-15G-NF] SNAP #01 (UE1+UE2) | clks=69 | glin=+12259 | gquad=+2077 | w0_I=+7366 | ERR=0/64
-[ZU3-15G-NF] SNAP #02 (UE1+UE2) | clks=69 | glin=+11586 | gquad=+2062 | w0_I=+5897 | ERR=0/64
-[ZU3-15G-NF] SNAP #03 (UE1+UE2) | clks=69 | glin=+10920 | gquad=+2047 | w0_I=-15137 | ERR=0/64
-[ZU3-15G-NF] SNAP #04 (UE1+UE2) | clks=69 | glin=+10265 | gquad=+2032 | w0_I=+15557 | ERR=0/64
-[ZU3-15G-NF] SNAP #05 (UE1+UE2) | clks=69 | glin=+9622 | gquad=+2017 | w0_I=-9102 | ERR=0/64
-[ZU3-15G-NF] SNAP #06 (UE1+UE2) | clks=69 | glin=+8991 | gquad=+2002 | w0_I=+402 | ERR=0/64
-[ZU3-15G-NF] SNAP #07 (UE1+UE2) | clks=69 | glin=+8371 | gquad=+1986 | w0_I=+7723 | ERR=0/64
-[ZU3-15G-NF] SNAP #08 (UE1+UE2) | clks=69 | glin=+7759 | gquad=+1971 | w0_I=-13395 | ERR=0/64
-[ZU3-15G-NF] SNAP #09 (UE1+UE2) | clks=69 | glin=+7151 | gquad=+1956 | w0_I=+16143 | ERR=0/64
-[ZU3-15G-NF] SNAP #10 (UE1+UE2) | clks=69 | glin=+6542 | gquad=+1941 | w0_I=-15791 | ERR=0/64
-[ZU3-15G-NF] SNAP #11 (UE1+UE2) | clks=69 | glin=+5927 | gquad=+1926 | w0_I=+11866 | ERR=0/64
-[ZU3-15G-NF] SNAP #12 (UE1+UE2) | clks=69 | glin=+5304 | gquad=+1911 | w0_I=-4370 | ERR=0/64
-[ZU3-15G-NF] SNAP #13 (UE1+UE2) | clks=69 | glin=+4669 | gquad=+1896 | w0_I=-5139 | ERR=0/64
-[ZU3-15G-NF] SNAP #14 (UE1+UE2) | clks=69 | glin=+4020 | gquad=+1881 | w0_I=+13842 | ERR=0/64
-[ZU3-15G-NF] SNAP #15 (UE1+UE2) | clks=69 | glin=+3358 | gquad=+1866 | w0_I=-15986 | ERR=0/64
-[ZU3-15G-NF] SNAP #16 (UE1+UE2) | clks=69 | glin=+2684 | gquad=+1851 | w0_I=+8076 | ERR=0/64
-[ZU3-15G-NF] SNAP #17 (UE1+UE2) | clks=69 | glin=+2002 | gquad=+1836 | w0_I=+5897 | ERR=0/64
-[ZU3-15G-NF] SNAP #18 (UE1+UE2) | clks=69 | glin=+1315 | gquad=+1821 | w0_I=-15791 | ERR=0/64
-[ZU3-15G-NF] SNAP #19 (UE1+UE2) | clks=69 | glin=+628 | gquad=+1806 | w0_I=+13160 | ERR=0/64
-[ZU3-15G-NF] SNAP #20 (UE1+UE2) | clks=69 | glin=-54 | gquad=+1791 | w0_I=-804 | ERR=0/64
-[ZU3-15G-NF] SNAP #21 (UE1+UE2) | clks=69 | glin=-728 | gquad=+1777 | w0_I=-11866 | ERR=0/64
-[ZU3-15G-NF] SNAP #22 (UE1+UE2) | clks=69 | glin=-1390 | gquad=+1762 | w0_I=+16384 | ERR=0/64
-[ZU3-15G-NF] SNAP #23 (UE1+UE2) | clks=69 | glin=-2039 | gquad=+1747 | w0_I=-12665 | ERR=0/64
-[ZU3-15G-NF] SNAP #24 (UE1+UE2) | clks=69 | glin=-2675 | gquad=+1732 | w0_I=+4370 | ERR=0/64
-[ZU3-15G-NF] SNAP #25 (UE1+UE2) | clks=69 | glin=-3299 | gquad=+1717 | w0_I=+4370 | ERR=0/64
-[ZU3-15G-NF] SNAP #26 (UE1+UE2) | clks=69 | glin=-3915 | gquad=+1702 | w0_I=-11297 | ERR=0/64
-[ZU3-15G-NF] SNAP #27 (UE1+UE2) | clks=69 | glin=-4526 | gquad=+1687 | w0_I=+15426 | ERR=0/64
-[ZU3-15G-NF] SNAP #28 (UE1+UE2) | clks=69 | glin=-5138 | gquad=+1672 | w0_I=-16261 | ERR=0/64
-[ZU3-15G-NF] SNAP #29 (UE1+UE2) | clks=69 | glin=-5754 | gquad=+1658 | w0_I=+13395 | ERR=0/64
-[ZU3-15G-NF] SNAP #30 (UE1+UE2) | clks=69 | glin=-6379 | gquad=+1643 | w0_I=-6639 | ERR=0/64
-[ZU3-15G-NF] SNAP #31 (UE1+UE2) | clks=69 | glin=-7014 | gquad=+1628 | w0_I=-3196 | ERR=0/64
-[ZU3-15G-NF] SNAP #32 (UE1+UE2) | clks=69 | glin=-7663 | gquad=+1613 | w0_I=+12665 | ERR=0/64
-[ZU3-15G-NF] SNAP #33 (UE1+UE2) | clks=69 | glin=-8324 | gquad=+1598 | w0_I=-16340 | ERR=0/64
-[ZU3-15G-NF] SNAP #34 (UE1+UE2) | clks=69 | glin=-8996 | gquad=+1583 | w0_I=+10394 | ERR=0/64
-[ZU3-15G-NF] SNAP #35 (UE1+UE2) | clks=69 | glin=-9675 | gquad=+1568 | w0_I=+3196 | ERR=0/64
-[ZU3-15G-NF] SNAP #36 (UE1+UE2) | clks=69 | glin=-10357 | gquad=+1553 | w0_I=-14449 | ERR=0/64
-[ZU3-15G-NF] SNAP #37 (UE1+UE2) | clks=69 | glin=-11039 | gquad=+1538 | w0_I=+15137 | ERR=0/64
-[ZU3-15G-NF] SNAP #38 (UE1+UE2) | clks=69 | glin=-11714 | gquad=+1523 | w0_I=-5139 | ERR=0/64
-[ZU3-15G-NF] SNAP #39 (UE1+UE2) | clks=69 | glin=-12380 | gquad=+1508 | w0_I=-7366 | ERR=0/64
+[ZU3-15G-NF] SNAP #00 (UE1+UE2) | pl_clks=69 | glin=+11632 | gquad=+2180 | w0_I=+11585 | ERR=0/64
+[ZU3-15G-NF] SNAP #01 (UE1+UE2) | pl_clks=69 | glin=+10376 | gquad=+2140 | w0_I=+15679 | ERR=0/64
+[ZU3-15G-NF] SNAP #02 (UE1+UE2) | pl_clks=69 | glin=+9127 | gquad=+2101 | w0_I=+3981 | ERR=0/64
+[ZU3-15G-NF] SNAP #03 (UE1+UE2) | pl_clks=69 | glin=+7893 | gquad=+2063 | w0_I=-10394 | ERR=0/64
+[ZU3-15G-NF] SNAP #04 (UE1+UE2) | pl_clks=69 | glin=+6676 | gquad=+2025 | w0_I=-16364 | ERR=0/64
+[ZU3-15G-NF] SNAP #05 (UE1+UE2) | pl_clks=69 | glin=+5477 | gquad=+1987 | w0_I=-12665 | ERR=0/64
+[ZU3-15G-NF] SNAP #06 (UE1+UE2) | pl_clks=69 | glin=+4288 | gquad=+1950 | w0_I=-3196 | ERR=0/64
+[ZU3-15G-NF] SNAP #07 (UE1+UE2) | pl_clks=69 | glin=+3100 | gquad=+1914 | w0_I=+7366 | ERR=0/64
+[ZU3-15G-NF] SNAP #08 (UE1+UE2) | pl_clks=69 | glin=+1906 | gquad=+1879 | w0_I=+15286 | ERR=0/64
+[ZU3-15G-NF] SNAP #09 (UE1+UE2) | pl_clks=69 | glin=+695 | gquad=+1843 | w0_I=+14811 | ERR=0/64
+[ZU3-15G-NF] SNAP #10 (UE1+UE2) | pl_clks=69 | glin=-535 | gquad=+1809 | w0_I=+2801 | ERR=0/64
+[ZU3-15G-NF] SNAP #11 (UE1+UE2) | pl_clks=69 | glin=-1785 | gquad=+1774 | w0_I=-12665 | ERR=0/64
+[ZU3-15G-NF] SNAP #12 (UE1+UE2) | pl_clks=69 | glin=-3049 | gquad=+1741 | w0_I=-14635 | ERR=0/64
+[ZU3-15G-NF] SNAP #13 (UE1+UE2) | pl_clks=69 | glin=-4317 | gquad=+1707 | w0_I=+1205 | ERR=0/64
+[ZU3-15G-NF] SNAP #14 (UE1+UE2) | pl_clks=69 | glin=-5580 | gquad=+1674 | w0_I=+15286 | ERR=0/64
+[ZU3-15G-NF] SNAP #15 (UE1+UE2) | pl_clks=69 | glin=-6828 | gquad=+1641 | w0_I=+12406 | ERR=0/64
+[ZU3-15G-NF] SNAP #16 (UE1+UE2) | pl_clks=69 | glin=-8056 | gquad=+1608 | w0_I=-1205 | ERR=0/64
+[ZU3-15G-NF] SNAP #17 (UE1+UE2) | pl_clks=69 | glin=-9261 | gquad=+1576 | w0_I=-12665 | ERR=0/64
+[ZU3-15G-NF] SNAP #18 (UE1+UE2) | pl_clks=69 | glin=-10449 | gquad=+1544 | w0_I=-16384 | ERR=0/64
+[ZU3-15G-NF] SNAP #19 (UE1+UE2) | pl_clks=69 | glin=-11626 | gquad=+1513 | w0_I=-13160 | ERR=0/64
+[ZU3-15G-NF] SNAP #20 (UE1+UE2) | pl_clks=69 | glin=-9591 | gquad=+1746 | w0_I=+11003 | ERR=0/64
+[ZU3-15G-NF] SNAP #21 (UE1+UE2) | pl_clks=69 | glin=-7791 | gquad=+1808 | w0_I=+5520 | ERR=0/64
+[ZU3-15G-NF] SNAP #22 (UE1+UE2) | pl_clks=69 | glin=-5988 | gquad=+1872 | w0_I=-16207 | ERR=0/64
+[ZU3-15G-NF] SNAP #23 (UE1+UE2) | pl_clks=69 | glin=-4181 | gquad=+1938 | w0_I=+9434 | ERR=0/64
+[ZU3-15G-NF] SNAP #24 (UE1+UE2) | pl_clks=69 | glin=-2372 | gquad=+2006 | w0_I=+7723 | ERR=0/64
+[ZU3-15G-NF] SNAP #25 (UE1+UE2) | pl_clks=69 | glin=-562 | gquad=+2076 | w0_I=-16384 | ERR=0/64
+[ZU3-15G-NF] SNAP #26 (UE1+UE2) | pl_clks=69 | glin=+1249 | gquad=+2149 | w0_I=+7723 | ERR=0/64
+[ZU3-15G-NF] SNAP #27 (UE1+UE2) | pl_clks=69 | glin=+3058 | gquad=+2225 | w0_I=+8765 | ERR=0/64
+[ZU3-15G-NF] SNAP #28 (UE1+UE2) | pl_clks=69 | glin=+4867 | gquad=+2305 | w0_I=-16379 | ERR=0/64
+[ZU3-15G-NF] SNAP #29 (UE1+UE2) | pl_clks=69 | glin=+6672 | gquad=+2388 | w0_I=+8765 | ERR=0/64
+[ZU3-15G-NF] SNAP #30 (UE1+UE2) | pl_clks=69 | glin=+8474 | gquad=+2475 | w0_I=+5897 | ERR=0/64
+[ZU3-15G-NF] SNAP #31 (UE1+UE2) | pl_clks=69 | glin=+10272 | gquad=+2567 | w0_I=-15557 | ERR=0/64
+[ZU3-15G-NF] SNAP #32 (UE1+UE2) | pl_clks=69 | glin=-9045 | gquad=+1981 | w0_I=-14978 | ERR=0/64
+[ZU3-15G-NF] SNAP #33 (UE1+UE2) | pl_clks=69 | glin=-9727 | gquad=+1905 | w0_I=+9760 | ERR=0/64
+[ZU3-15G-NF] SNAP #34 (UE1+UE2) | pl_clks=69 | glin=-10408 | gquad=+1834 | w0_I=-1606 | ERR=0/64
+[ZU3-15G-NF] SNAP #35 (UE1+UE2) | pl_clks=69 | glin=-11089 | gquad=+1767 | w0_I=-7723 | ERR=0/64
+[ZU3-15G-NF] SNAP #36 (UE1+UE2) | pl_clks=69 | glin=-11768 | gquad=+1705 | w0_I=+14449 | ERR=0/64
+[ZU3-15G-NF] SNAP #37 (UE1+UE2) | pl_clks=69 | glin=-12447 | gquad=+1646 | w0_I=-16261 | ERR=0/64
+[ZU3-15G-NF] SNAP #38 (UE1+UE2) | pl_clks=69 | glin=-13124 | gquad=+1590 | w0_I=+12140 | ERR=0/64
+[ZU3-15G-NF] SNAP #39 (UE1+UE2) | pl_clks=69 | glin=-13801 | gquad=+1538 | w0_I=-3196 | ERR=0/64
 --------------------------------------------------------------------
- AUP_ZU3_NF_ALL_80_DONE | WEIGHTS=5120 | TOTAL_ERR=0
+ AUP_ZU3_NF_ALL_80_DONE | TRAJ_WEIGHTS=5120 | TRAJ_ERR=0 | DISP_80_TICKS=3106 | E2E_80BEAM_TICKS=58142
+ AUP_ZU3_NF_STRESS_1080_DONE | STRESS_WEIGHTS=64000 | STRESS_ERR=0 | CRC32=0xFEEC720F
 ====================================================================
